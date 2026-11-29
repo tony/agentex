@@ -77,11 +77,13 @@ dev = [
   "pygments",
   # Lint / typecheck
   "ruff>=0.17.3",
-  "ty>=0.0.58",
+  "ty==0.0.113",
   # scripts/mcp_swap.py is a PEP 723 standalone with `tomlkit` as its only
   # third-party dependency. Keep tomlkit in the dev group so the module remains
   # directly importable during local script development.
   "tomlkit>=0.13",
+  # The standalone observation writer uses tomli-w only when saving a manifest.
+  "tomli-w>=1.0",
   # scripts/benchmark.py is another PEP 723 standalone. Keep its direct click
   # and typer imports available during local script development; pydantic and
   # rich are already in the runtime graph via the project itself / textual.
@@ -131,6 +133,7 @@ exclude = [
 python-preference = "system"
 
 [tool.uv.exclude-newer-package]
+ty = false
 # git-pull packages release in lockstep with their workspaces, so a
 # fresh release blocking on the 3-day cooldown blocks every
 # contributor's `uv sync` until it clears. `false` exempts each
@@ -163,12 +166,6 @@ python-version = "3.14"
 
 [tool.ty.rules]
 blanket-ignore-comment = "error"
-
-[tool.ty.src]
-include = [
-  "src",
-  "tests",
-]
 
 [tool.ty.terminal]
 error-on-warning = true

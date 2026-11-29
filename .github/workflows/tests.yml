@@ -12,7 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.15"]
+        python-version: ["3.14", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.2.0
@@ -24,15 +26,15 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@v4
       - name: Install dependencies
-        run: uv sync --all-groups
+        run: uv sync --frozen --all-groups
       - name: Lint (ruff check)
-        run: uv run ruff check .
+        run: uv run --frozen ruff check .
       - name: Format check (ruff format)
-        run: uv run ruff format --check .
+        run: uv run --frozen ruff format --check .
       - name: Type check (ty)
-        run: uv run ty check --output-format github
+        run: uv run --frozen ty check --python-version "$UV_PYTHON" --output-format github
       - name: Tests (pytest)
-        run: uv run pytest -m ""
+        run: uv run --frozen pytest -m ""
 
   release:
     runs-on: ubuntu-latest
