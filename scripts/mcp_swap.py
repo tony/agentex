@@ -1489,7 +1489,7 @@ def load_state(*, strict: bool = False) -> dict[tuple[CLIName, Scope], SwapEntry
 
 
 @contextlib.contextmanager
-def _state_lock() -> t.Iterator[None]:
+def _state_lock() -> t.Generator[None]:
     """Serialize config mutations that share the swap state file."""
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     fd = os.open(STATE_DIR / "state.lock", os.O_RDWR | os.O_CREAT, 0o600)
