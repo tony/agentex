@@ -1813,7 +1813,7 @@ _OPT_COMMANDS = typer.Option(
 
 @app.command("run")
 def cmd_run(
-    target: str = _OPT_TARGET,
+    target: str | None = _OPT_TARGET,
     range_spec: str | None = _OPT_RANGE,
     lookback: int | None = _OPT_LOOKBACK,
     from_trunk_back: int | None = _OPT_FROM_TRUNK,

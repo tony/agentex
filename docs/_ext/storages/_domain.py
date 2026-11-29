@@ -15,14 +15,41 @@ from ._observations import ObservationIndex
 from ._roles import StorageStoreXRefRole
 
 if t.TYPE_CHECKING:
+    from collections.abc import Set as AbstractSet
+
     from sphinx.addnodes import pending_xref
     from sphinx.builders import Builder
+    from sphinx.util.typing import RoleFunction
 
 from sphinx.environment import BuildEnvironment
 
 logger = logging.getLogger(__name__)
 
 StorageObject = dict[str, str]
+
+
+_OBJECT_TYPES = {
+    "store": ObjType("store", "store", "storeref", "storeiconl"),
+    "agent": ObjType("agent"),
+    "adapter": ObjType("adapter", "adapter"),
+    "coverage": ObjType("coverage", "coverage"),
+    "format": ObjType("format", "format"),
+    "store-role": ObjType("store role", "store-role"),
+    "strategy": ObjType("version strategy", "strategy"),
+}
+_ROLES: dict[str, RoleFunction | XRefRole] = {
+    "store": StorageStoreXRefRole(show_badge=True),
+    "storeref": StorageStoreXRefRole(show_badge=False),
+    "storeiconl": StorageStoreXRefRole(show_badge=False, icon_pos="left"),
+    "adapter": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
+    "coverage": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
+    "format": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
+    "store-role": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
+    "strategy": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
+}
+_INITIAL_DATA: dict[str, dict[tuple[str, str], StorageObject]] = {
+    "objects": {},
+}
 
 
 class StorageDomain(Domain):
@@ -32,28 +59,9 @@ class StorageDomain(Domain):
     label = "agentgrep storage"
     data_version = 1
 
-    object_types: t.ClassVar[dict[str, ObjType]] = {
-        "store": ObjType("store", "store", "storeref", "storeiconl"),
-        "agent": ObjType("agent"),
-        "adapter": ObjType("adapter", "adapter"),
-        "coverage": ObjType("coverage", "coverage"),
-        "format": ObjType("format", "format"),
-        "store-role": ObjType("store role", "store-role"),
-        "strategy": ObjType("version strategy", "strategy"),
-    }
-    roles: t.ClassVar[dict[str, t.Any]] = {
-        "store": StorageStoreXRefRole(show_badge=True),
-        "storeref": StorageStoreXRefRole(show_badge=False),
-        "storeiconl": StorageStoreXRefRole(show_badge=False, icon_pos="left"),
-        "adapter": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
-        "coverage": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
-        "format": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
-        "store-role": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
-        "strategy": XRefRole(innernodeclass=nodes.literal, warn_dangling=True),
-    }
-    initial_data: t.ClassVar[dict[str, t.Any]] = {
-        "objects": {},
-    }
+    object_types = _OBJECT_TYPES
+    roles = _ROLES
+    initial_data = _INITIAL_DATA
 
     def __init__(self, env: BuildEnvironment) -> None:
         super().__init__(env)
@@ -108,7 +116,7 @@ class StorageDomain(Domain):
             if record["docname"] == docname:
                 del self.objects[key]
 
-    def merge_domaindata(self, docnames: set[str], otherdata: dict[str, t.Any]) -> None:
+    def merge_domaindata(self, docnames: AbstractSet[str], otherdata: dict[str, t.Any]) -> None:
         """Merge storage objects from parallel Sphinx workers."""
         other_objects = t.cast(
             "dict[tuple[str, str], StorageObject]",

@@ -251,7 +251,7 @@ def _resolve_component_specs(args: argparse.Namespace) -> tuple[ProfileRunSpec, 
                 find_uses_terms=True,
             ),
         )
-    return (PROFILE_COMPONENTS[t.cast("ProfileComponent", component)],)
+    return (PROFILE_COMPONENTS[component],)
 
 
 def _build_search_query(
