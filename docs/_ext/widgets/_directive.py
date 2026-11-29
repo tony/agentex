@@ -24,8 +24,6 @@ def make_widget_directive(widget_cls: type[BaseWidget]) -> type[SphinxDirective]
         required_arguments = 0
         optional_arguments = 0
         final_argument_whitespace = False
-        # Copy the widget's option_spec so per-directive mutations don't leak.
-        option_spec: t.ClassVar[dict[str, t.Any]] = dict(widget_cls.option_spec)
 
         def run(self) -> list[nodes.Node]:
             """Render the widget and return a single ``widget_container`` node."""
@@ -57,6 +55,8 @@ def make_widget_directive(widget_cls: type[BaseWidget]) -> type[SphinxDirective]
                 if path.is_file():
                     self.env.note_dependency(str(path))
 
+    # Give each generated directive its own option table.
+    _WidgetDirective.option_spec = dict(widget_cls.option_spec)
     _WidgetDirective.__name__ = f"{widget_cls.__name__}Directive"
     _WidgetDirective.__qualname__ = _WidgetDirective.__name__
     return _WidgetDirective
