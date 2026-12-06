@@ -40,8 +40,11 @@ dependencies = [
 speedups = ["orjson>=3.10"]
 
 [project.urls]
-"Bug Tracker" = "https://github.com/tony/agentgrep/issues"
+Homepage = "https://agentgrep.org"
+Documentation = "https://agentgrep.org"
 Repository = "https://github.com/tony/agentgrep"
+Changelog = "https://agentgrep.org/history.html"
+Issues = "https://github.com/tony/agentgrep/issues"
 
 [project.scripts]
 agentgrep = "agentgrep.cli:main"
