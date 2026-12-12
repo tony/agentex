@@ -44,6 +44,15 @@ $ uvx --from 'agentgrep' --prerelease allow python
 
 CI runs ty across the search package, standalone scripts, documentation extensions and pytest configuration on Python 3.14 and 3.15. ([#187](https://github.com/tony/agentgrep/pull/187))
 
+### Documentation
+
+#### Diagrams redrawn with the ELK layout (#190)
+
+gp-sphinx 0.1.0a40 redraws the documentation's diagrams with Mermaid's ELK
+layout, which routes edges in straight segments, and a flat `neo` look
+outlined in the theme's table hairline, with no gradient or shadow. Building
+the docs locally now needs Node.js 22.13 or newer.
+
 ## agentgrep 0.1.0a55 (2026-11-14)
 
 agentgrep 0.1.0a55 searches agent history outside the Linux home. From WSL it
